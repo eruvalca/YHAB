@@ -19,7 +19,7 @@
                                     SelectedItems="SelectedCategories()" SelectedItemsChanged="SelectCategoryAsync"
                                     aria-invalid="@(CategoryMissing || CategoryUnavailable ? "true" : "false")"
                                     aria-describedby="@(CategoryMissing || CategoryUnavailable ? "transaction-category-error" : null)"
-                                    @bind-Value="_category" @bind-Value:after="ClearCategoryFilter" />
+                                    Value="@ChoiceOf(_category)" ValueChanged="SetCategoryAsync" />
                 }
                 else
                 {
@@ -71,7 +71,7 @@
                                                         SelectedItems="SelectedSplitCategories(split)" SelectedItemsChanged="items => SelectSplitAsync(split, items)"
                                                         aria-invalid="@(SplitCategoryMissing(split) || SplitCategoryUnavailable(split) ? "true" : "false")"
                                                         aria-describedby="@(SplitCategoryMissing(split) || SplitCategoryUnavailable(split) ? $"{split.Id}-category-error" : null)"
-                                                        @bind-Value="split.Category" @bind-Value:after="() => ClearSplitFilter(split)" />
+                                                        Value="@ChoiceOf(split.Category)" ValueChanged="@((Guid value) => SetSplitAsync(split, value))" />
                                         @if (SplitCategoryMissing(split) || SplitCategoryUnavailable(split))
                                         {
                                             <p id="@($"{split.Id}-category-error")" class="validation-message" role="alert">@(SplitCategoryUnavailable(split) ? CategoryUnavailableError : BudgetCategoryError)</p>
@@ -113,7 +113,7 @@
                                 SelectedItems="SelectedCategories()" SelectedItemsChanged="SelectCategoryAsync"
                                 aria-invalid="@(CategoryMissing || CategoryUnavailable ? "true" : "false")"
                                 aria-describedby="@(CategoryMissing || CategoryUnavailable ? "transaction-category-error" : null)"
-                                @bind-Value="_category" @bind-Value:after="ClearCategoryFilter" />
+                                Value="@ChoiceOf(_category)" ValueChanged="SetCategoryAsync" />
                 @if (CategoryMissing || CategoryUnavailable)
                 {
                     <p @ref="_categoryError" id="transaction-category-error" tabindex="-1" class="validation-message" role="alert">@(CategoryUnavailable ? CategoryUnavailableError : CategoryError)</p>
@@ -134,7 +134,7 @@
                                                 SelectedItems="SelectedSplitCategories(split)" SelectedItemsChanged="items => SelectSplitAsync(split, items)"
                                                 aria-invalid="@(SplitCategoryMissing(split) || SplitCategoryUnavailable(split) ? "true" : "false")"
                                                 aria-describedby="@(SplitCategoryMissing(split) || SplitCategoryUnavailable(split) ? $"{split.Id}-category-error" : null)"
-                                                @bind-Value="split.Category" @bind-Value:after="() => ClearSplitFilter(split)" />
+                                                Value="@ChoiceOf(split.Category)" ValueChanged="@((Guid value) => SetSplitAsync(split, value))" />
                                 @if (SplitCategoryMissing(split) || SplitCategoryUnavailable(split))
                                 {
                                     <p id="@($"{split.Id}-category-error")" class="validation-message" role="alert">@(SplitCategoryUnavailable(split) ? CategoryUnavailableError : BudgetCategoryError)</p>

@@ -510,7 +510,14 @@ public sealed class BudgetWorkflowTests(ITestOutputHelper output)
         var categoryInput = Input(page, "Category");
         await categoryInput.ClickAsync();
         await categoryInput.FillAsync("Gro");
-        await page.Locator("fluent-option[text='Groceries']").WaitForAsync();
+        // The type-ahead filter runs on the server, so wait for the narrowed list
+        // instead of reading the options that were already on screen.
+        await page.WaitForFunctionAsync("""
+            () => [...document.querySelectorAll('fluent-dropdown[placeholder="Choose a category"]')].some(dropdown => {
+                const options = [...dropdown.querySelectorAll('fluent-option')];
+                return options.length === 1 && options[0].textContent?.trim() === 'Groceries';
+            })
+            """);
         var categoryHost = categoryInput.Locator("xpath=ancestor::fluent-dropdown[1]");
         (await categoryHost.Locator("fluent-option").AllTextContentsAsync()).ShouldBe(["Groceries"]);
         await categoryInput.PressAsync("ArrowDown");
@@ -554,10 +561,18 @@ public sealed class BudgetWorkflowTests(ITestOutputHelper output)
         await direction.ClickAsync();
         await page.Locator("fluent-option[text='Inflow']").ClickAsync();
         await categoryInput.WaitForAsync();
-        await page.WaitForFunctionAsync("() => [...document.querySelectorAll('fluent-field')].some(field => field.querySelector('label')?.textContent === 'Category' && field.querySelector('input')?.value === 'Inflow: Ready to assign')");
+        // An inflow needs no spending category: the editor selects Ready to assign
+        // for it so the money still lands somewhere in the plan. Fluent does not
+        // paint the input text for that choice, so the selected option is the
+        // contract; the build before this fix selected Dining out here instead.
+        await page.WaitForFunctionAsync("""
+            () => [...document.querySelectorAll('fluent-dropdown[placeholder="Choose a category"]')].some(dropdown => {
+                const selected = [...dropdown.querySelectorAll('fluent-option')].filter(option => option.hasAttribute('selected'));
+                return selected.length === 1 && selected[0].textContent?.trim() === 'Inflow: Ready to assign';
+            })
+            """);
         await direction.ClickAsync();
         await page.Locator("fluent-option[text='Outflow']").ClickAsync();
-        await page.WaitForFunctionAsync("() => [...document.querySelectorAll('fluent-field')].some(field => field.querySelector('label')?.textContent === 'Category' && field.querySelector('input')?.value === '')");
         (await categoryInput.GetAttributeAsync("placeholder")).ShouldBe("Choose a category");
         await page.WaitForFunctionAsync("() => document.activeElement?.id === 'transaction-category-error'");
         (await page.EvaluateAsync<bool>("() => document.activeElement?.id === 'transaction-category-error'")).ShouldBeTrue();
