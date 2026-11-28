@@ -562,8 +562,15 @@ public sealed class BudgetWorkflowTests(ITestOutputHelper output)
         await page.Locator("fluent-option[text='Inflow']").ClickAsync();
         await categoryInput.WaitForAsync();
         // An inflow needs no spending category: the editor selects Ready to assign
-        // for it so the money still lands somewhere in the plan.
-        await page.WaitForFunctionAsync("() => [...document.querySelectorAll('fluent-option')].some(option => option.textContent?.trim() === 'Inflow: Ready to assign' && option.hasAttribute('selected'))");
+        // for it so the money still lands somewhere in the plan. Fluent does not
+        // paint the input text for that choice, so the selected option is the
+        // contract; the build before this fix selected Dining out here instead.
+        await page.WaitForFunctionAsync("""
+            () => [...document.querySelectorAll('fluent-dropdown[placeholder="Choose a category"]')].some(dropdown => {
+                const selected = [...dropdown.querySelectorAll('fluent-option')].filter(option => option.hasAttribute('selected'));
+                return selected.length === 1 && selected[0].textContent?.trim() === 'Inflow: Ready to assign';
+            })
+            """);
         await direction.ClickAsync();
         await page.Locator("fluent-option[text='Outflow']").ClickAsync();
         (await categoryInput.GetAttributeAsync("placeholder")).ShouldBe("Choose a category");
