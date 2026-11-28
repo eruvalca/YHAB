@@ -43,6 +43,29 @@ public sealed class TransactionEditorTests
     }
 
     [Fact]
+    public async Task CategoryListStaysCompleteAfterTheComboboxReportsItsSelectedTextAsync()
+    {
+        await using var context = CreateContext();
+        var plan = CreatePlan();
+        var utilities = new CategoryData(Guid.CreateVersion7(), plan.Groups[0].Id, "Utilities", "", 1, false, null, null);
+        plan = plan with { Categories = [plan.Categories[0], utilities] };
+        var component = context.Render<TransactionEditor>(parameters => parameters.Add(item => item.Plan, plan)
+            .Add(item => item.Payees, []).Add(item => item.OnCommand, _ => { })
+            .Add(item => item.OnClose, () => { }));
+
+        var category = component.Find("fluent-dropdown[placeholder='Choose a category']");
+        var groceries = category.QuerySelector("fluent-option[text='Groceries']").ShouldNotBeNull();
+        await category.TriggerEventAsync("ondropdownchange", new DropdownEventArgs { SelectedOptions = groceries.Id });
+
+        // A combobox reports the selected option text back as if it were typed. That
+        // acknowledgement must not narrow the list to the selection the user just made.
+        category = component.Find("fluent-dropdown[placeholder='Choose a category']");
+        await category.TriggerEventAsync("ontextimmediate", new ChangeEventArgs { Value = "Groceries" });
+        category = component.Find("fluent-dropdown[placeholder='Choose a category']");
+        category.QuerySelectorAll("fluent-option").Select(item => item.TextContent.Trim()).ShouldBe(["Groceries", "Utilities"]);
+    }
+
+    [Fact]
     public async Task InlineEditorCannotSaveAnInvalidKeyboardActivatedInflowAsync()
     {
         await using var context = CreateContext();
@@ -291,7 +314,13 @@ public sealed class TransactionEditorTests
         await component.FindAll("fluent-text-input")[1].ChangeAsync(new() { Value = "12.50" });
 
         var category = component.Find("fluent-dropdown[placeholder='Choose a category']");
-        category.QuerySelector("fluent-option[text='Inflow: Ready to assign']").ShouldNotBeNull();
+        var ready = category.QuerySelector("fluent-option[text='Inflow: Ready to assign']").ShouldNotBeNull();
+        // The browser reads an option without a value as "nothing selected", so the
+        // Ready to assign choice must carry its own value, not the plan's no-category id.
+        var value = ready.GetAttribute("value") ?? "";
+        value.ShouldNotBeNullOrEmpty();
+        Guid.Parse(value, System.Globalization.CultureInfo.InvariantCulture).ShouldNotBe(Guid.Empty);
+        ready.HasAttribute("selected").ShouldBeTrue();
         component.FindAll("#transaction-category-error").ShouldBeEmpty();
         SaveButton(component).HasAttribute("disabled").ShouldBeFalse();
         await SaveButton(component).ClickAsync();

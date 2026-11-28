@@ -243,6 +243,17 @@ while still displaying a stored negative value. The budget table's monthly
 assignment field stays positive: moving money out of a category is a transfer to
 Ready to assign or another category, offered by the row's Available pill.
 
+## Combobox option values
+
+A Fluent combobox treats an option whose value is the plan's "no value" identity
+as no selection: it is not preselected and the field reports none. A choice that
+maps to "no value" when saved, such as the transaction editor's Ready to assign
+category, therefore needs its own option value, which the component maps back
+before it saves. The combobox also reports the selected option's text through
+`ImmediateTextChanged` as if it were typed, so a server-side type-ahead filter
+must ignore text that equals the selected option's text; otherwise choosing a
+category narrows the list to that single choice.
+
 ## Styling conventions
 
 Custom CSS is limited to application sizing, accessibility, and static form

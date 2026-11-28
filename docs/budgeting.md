@@ -52,11 +52,13 @@ one category.
    to use first when there are several. The editor starts on Outflow and asks
    for a spending category whenever money leaves the budget; Ready to assign
    remains available for inflows, including transfers that put money into a
-   budget account. Split amounts are signed and must total the transaction amount
-   exactly. A transaction needs a non-zero amount. On a phone **Add transaction**
-   docks to the edge of the screen on the board and in the register, so neither a
-   long month nor a long transaction list carries it out of reach; opening the
-   editor hides it until the editor closes.
+   budget account, and is the choice an inflow starts on. The category field
+   narrows as you type and reopens with its full list after a choice instead of
+   collapsing to that one entry. Split amounts are signed and must total the
+   transaction amount exactly. A transaction needs a non-zero amount. On a
+   phone **Add transaction** docks to the edge of the screen on the board and in
+   the register, so neither a long month nor a long transaction list carries it
+   out of reach; opening the editor hides it until the editor closes.
 5. Transfer between accounts using the transfer selector. One stored transfer
    supplies both sides. Transfers within the budget have no spending category.
    Transfers across the budget and tracking boundary require categories when

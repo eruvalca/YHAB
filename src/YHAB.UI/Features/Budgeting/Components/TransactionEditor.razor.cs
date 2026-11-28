@@ -24,6 +24,10 @@ public sealed partial class TransactionEditor
     private static readonly string[] _flags = ["None", "Red", "Orange", "Yellow", "Green", "Blue", "Purple"];
     private static readonly RepeatFrequency[] _frequencies = Enum.GetValues<RepeatFrequency>();
     private static readonly CategoryData _readyToAssign = new(Guid.Empty, Guid.Empty, "Inflow: Ready to assign", "", 0, false, null, null);
+    // Fluent's combobox reads an empty option value as "nothing selected", so the
+    // Ready to assign choice needs a real value even though the plan stores the
+    // choice as no category at all. The editor maps it back at the boundary.
+    private static readonly Guid _readyToAssignChoice = new("00000000-0000-0000-0000-000000000001");
     private AccountData[] _accounts = [];
     private AccountData[] _destinations = [];
     private CategoryData[] _categories = [];
@@ -59,32 +63,37 @@ public sealed partial class TransactionEditor
     private decimal OutflowAmount => IsOutflow ? Amount : 0;
     private decimal InflowAmount => IsOutflow ? 0 : Amount;
     private static string CategoryText(CategoryData? category) => category?.Name ?? string.Empty;
-    private static Guid CategoryValue(CategoryData? category) => category?.Id ?? Guid.Empty;
+    private static Guid CategoryValue(CategoryData? category) => ChoiceOf(category?.Id ?? Guid.Empty);
+    private static Guid ChoiceOf(Guid category) => category == Guid.Empty ? _readyToAssignChoice : category;
+    private static Guid CategoryOf(Guid choice) => choice == _readyToAssignChoice ? Guid.Empty : choice;
     private static CategoryData[] FilteredCategories(CategoryData[] categories, string filter)
         => string.IsNullOrWhiteSpace(filter)
             ? categories
             : categories.Where(item => item.Name.Contains(filter.Trim(), StringComparison.OrdinalIgnoreCase)).ToArray();
-    private void FilterCategories(string? filter) => _categoryFilter = filter ?? "";
-    private static void FilterSplitCategories(SplitInput split, string? filter) => split.Filter = filter ?? "";
-    private IEnumerable<CategoryData> SelectedCategories()
+    private void FilterCategories(string? filter) => _categoryFilter = FilterText(filter, SelectedCategory);
+    private void FilterSplitCategories(SplitInput split, string? filter) => split.Filter = FilterText(filter, SelectedSplitCategory(split));
+    // The combobox reports its own selected text back through ImmediateTextChanged,
+    // so only text the user typed may narrow the list.
+    private static string FilterText(string? filter, CategoryData? selected)
     {
-        var selected = CategoryOptions.SingleOrDefault(item => item.Id == _category);
-        return selected is null ? [] : [selected];
+        var text = filter ?? "";
+        return string.Equals(text, CategoryText(selected), StringComparison.Ordinal) ? "" : text;
     }
-    private IEnumerable<CategoryData> SelectedSplitCategories(SplitInput split)
+    private CategoryData? SelectedCategory => CategoryOptions.SingleOrDefault(item => ChoiceOf(item.Id) == ChoiceOf(_category));
+    private CategoryData? SelectedSplitCategory(SplitInput split) => SplitCategoryOptions(split).SingleOrDefault(item => ChoiceOf(item.Id) == ChoiceOf(split.Category));
+    private IEnumerable<CategoryData> SelectedCategories() => SelectedCategory is { } selected ? [selected] : [];
+    private IEnumerable<CategoryData> SelectedSplitCategories(SplitInput split) => SelectedSplitCategory(split) is { } selected ? [selected] : [];
+    private Task SelectCategoryAsync(IEnumerable<CategoryData> selected) => SetCategoryAsync(selected.SingleOrDefault()?.Id ?? Guid.Empty);
+    private Task SetCategoryAsync(Guid choice)
     {
-        var selected = SplitCategoryOptions(split).SingleOrDefault(item => item.Id == split.Category);
-        return selected is null ? [] : [selected];
-    }
-    private Task SelectCategoryAsync(IEnumerable<CategoryData> selected)
-    {
-        _category = selected.SingleOrDefault()?.Id ?? Guid.Empty;
+        _category = CategoryOf(choice);
         ClearCategoryFilter();
         return Task.CompletedTask;
     }
-    private static Task SelectSplitAsync(SplitInput split, IEnumerable<CategoryData> selected)
+    private static Task SelectSplitAsync(SplitInput split, IEnumerable<CategoryData> selected) => SetSplitAsync(split, selected.SingleOrDefault()?.Id ?? Guid.Empty);
+    private static Task SetSplitAsync(SplitInput split, Guid choice)
     {
-        split.Category = selected.SingleOrDefault()?.Id ?? Guid.Empty;
+        split.Category = CategoryOf(choice);
         ClearSplitFilter(split);
         return Task.CompletedTask;
     }
