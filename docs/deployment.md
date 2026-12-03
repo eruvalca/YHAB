@@ -69,13 +69,7 @@ not merge-blocking. Applying `run-full-browser` to a ready pull request requests
 the full non-performance Chromium suite without rerunning unrelated jobs; while
 the label remains, new commits also request it. Removing the label stops future
 requested runs. Every `main` push and merge group runs the non-browser validation
-only. The separate
-[Nightly browser and performance validation](../.github/workflows/nightly-browser.yml)
-workflow runs both the full non-performance suite and `Category=Performance`
-daily at 06:17 UTC and on manual dispatch. A failed browser or performance run on
-`main` creates one rolling issue for its suite; repeat failures add comments
-instead of duplicates. Performance assertion failures, including detected
-regressions, use the performance issue. Heavy test projects run on separate
+only. Heavy test projects run on separate
 runners, not concurrently on one constrained runner. Every successful run on
 `main` deploys to production, including documentation-only and test-only merges.
 Pull requests validate without deploying.
