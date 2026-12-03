@@ -65,7 +65,7 @@ and Aspire startup/deployment checks. Browser coverage is deliberately opt-in:
 Money conservation, receipts, concurrency, history rollback, migrations, owner
 isolation, API guards, SSR-to-server-to-WASM handoff, PWA behavior,
 desktop/mobile workflows, large-register page bounds and wide-catalog totals
-retain their browser coverage through requested and nightly runs rather than
+retain their browser coverage through requested runs and local Full validation rather than
 merge-blocking checks.
 
 Only three browser cases carry `Category=Performance`: `ProcessLoadTests`,
