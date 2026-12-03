@@ -71,11 +71,10 @@ jobs:
       - uses: ./.github/actions/setup-dotnet
       - name: Check formatting
         run: dotnet format YHAB.slnx --severity warn --verify-no-changes
-      - name: Check validation scope and nightly reporting
+      - name: Check validation scope
         shell: pwsh
         run: |
           ./scripts/Test-ValidationScope.ps1
-          ./scripts/Test-NightlyValidationIssue.ps1
       - name: Check project-reference policy
         shell: pwsh
         run: ./scripts/Test-ArchitectureProjectReferences.ps1

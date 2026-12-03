@@ -20,9 +20,7 @@ The deployment workflow checks formatting and tooling on every pull request and
 PostgreSQL/Aspire checks, and deployment validation; documentation-only changes
 skip that expensive work. Browser jobs are never path-selected or required.
 Every `main` push runs non-browser validation and deploys to production; pull
-requests do not deploy. The full non-performance browser suite and extended
-performance cases run daily at 06:17 UTC and on demand in
-[Nightly browser and performance validation](../.github/workflows/nightly-browser.yml).
+requests do not deploy.
 `scripts/Get-ValidationScope.ps1` is used only by CI.
 On its Ubuntu runner, it exports the test user's public HTTPS development
 certificate, adds it to the system CA store and Chromium's NSS database, and
@@ -63,17 +61,11 @@ and Aspire startup/deployment checks. Browser coverage is deliberately opt-in:
   gate. Documentation-only changes skip application validation as before;
   unknown paths and PR file listings that reach GitHub's 3,000-file cap still
   conservatively select non-browser application validation.
-- The nightly workflow runs the full non-performance suite and all
-  `Category=Performance` cases daily. Failures on `main`, including failed
-  performance regression assertions, create or comment on one rolling issue per
-  suite. Issues link to the run and commit but do not copy diagnostic payloads;
-  traces, screenshots, cookies, and form data remain access-controlled artifacts.
-  Browser and performance test jobs have no issue-write permission.
 
 Money conservation, receipts, concurrency, history rollback, migrations, owner
 isolation, API guards, SSR-to-server-to-WASM handoff, PWA behavior,
 desktop/mobile workflows, large-register page bounds and wide-catalog totals
-retain their browser coverage through requested and nightly runs rather than
+retain their browser coverage through requested runs and local Full validation rather than
 merge-blocking checks.
 
 Only three browser cases carry `Category=Performance`: `ProcessLoadTests`,
@@ -83,12 +75,8 @@ The ordinary household case still checks its three-month financial walkthrough,
 10k/50k/100k registers and wide catalog, but omits the 120-cycle editing measurement.
 The extended case repeats that correctness fixture and adds the original editing
 and memory assertions; no measurement deadline or assertion is relaxed.
-The full-browser composite and opt-in PR workflow exclude these three cases. The
-[nightly workflow](../.github/workflows/nightly-browser.yml) runs only these cases
-in its performance job, daily and on manual dispatch. A failed regression or
-correctness assertion produces the same performance issue; the workflow does not
-maintain a separate statistical baseline or trend history. Unfiltered local
-solution runs still execute every test.
+The full-browser composite and opt-in PR workflow exclude these three cases.
+Unfiltered local solution runs still execute every test.
 
 ```powershell
 # Native MTP/xUnit filters, after a matching Release build:

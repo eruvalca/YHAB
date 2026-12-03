@@ -27,7 +27,7 @@ Commands and results:
 
 - [ ] Not requested, or `run-full-browser` was applied and its non-required run passed
 
-Browser runs are opt-in and never merge-blocking. Apply `run-full-browser` to a ready pull request when UI, rendering, Playwright, or other high-risk changes warrant the full non-performance Chromium suite. While the label remains, new commits also request a run. The full suite and performance cases run daily in nightly CI, which reports failures and regressions through rolling issues.
+Browser runs are opt-in and never merge-blocking. Apply `run-full-browser` to a ready pull request when UI, rendering, Playwright, or other high-risk changes warrant the full non-performance Chromium suite. While the label remains, new commits also request a run.
 
 ## Deployment and data
 
