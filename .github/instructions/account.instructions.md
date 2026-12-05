@@ -24,10 +24,7 @@ tests also follow the [test guide](tests.instructions.md).
   form names, POST methods, `[SupplyParameterFromForm]` mapping, and antiforgery
   hooks intact. Keep the explicit `app.UseAntiforgery()` call even though the
   ASP.NET Core 11 template omits it: static SSR emits form tokens only when the
-  token-based middleware runs, so removing it would silently drop them. Account
-  pages stay on static SSR under the repository-wide
-  [render-mode rules](../copilot-instructions.md#project-boundaries-and-rendering);
-  do not apply a global interactive render mode that changes account behavior.
+  token-based middleware runs, so removing it would silently drop them.
 - `BlazorDisableThrowNavigationException` is enabled. After redirecting, return
   or otherwise terminate the current branch when subsequent work must not
   execute. Do not rely on navigation throwing to stop an account operation.

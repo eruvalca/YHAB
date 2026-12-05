@@ -5,8 +5,7 @@ applyTo: "src/YHAB/**"
 # Server and persistence
 
 These contracts govern server code and related persistence, migration, and health
-configuration in other projects through the repository-wide instructions. Keep the
-repository-wide dependency boundaries and cancellation requirements in force. For
+configuration in other projects through the repository-wide instructions. For
 server Razor, CSS/JavaScript, or rendering setup, read the
 [UI guide](ui.instructions.md). For Identity, read the
 [account guide](account.instructions.md). Before running migrations or operating

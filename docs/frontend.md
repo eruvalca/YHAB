@@ -229,7 +229,7 @@ Render boundaries are deliberate:
 
 ## Amount inputs and mobile keyboards
 
-A Fluent web component keeps its native control in a shadow root and does not
+A Fluent text input keeps its native control in a shadow root and does not
 forward the host's `inputmode` attribute to it, so setting Fluent's `InputMode`
 parameter alone cannot change a phone's virtual keyboard. The same
 `afterWebStarted` initializer runs `input-mode.js`, which mirrors that attribute
