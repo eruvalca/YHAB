@@ -31,8 +31,7 @@ otherwise; Markdown links are relative to their containing file.
 - Run relevant tests during implementation and both unit and component projects
   before completing code changes, plus affected infrastructure suites. Read the
   test guide before choosing or running them, even if no test files change.
-  Headless unit/component tests do not need Aspire. The build and formatting
-  requirements below still apply.
+  The build and formatting requirements below still apply.
 
 ## Project boundaries and rendering
 
