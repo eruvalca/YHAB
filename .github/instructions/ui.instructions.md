@@ -184,8 +184,4 @@ assets/provider setup and [build rules](../../build/README.md) for enforcement.
 - Components owning asynchronous I/O use `CancellableComponentBase` and linked
   operation sources; cancel superseded reads, retain stale-result checks, and
   dispose each source when its operation finishes. Override `DisposeCoreAsync`
-  for cleanup instead of hiding disposal. Component lifetime is the cancellation
-  owner for interactive work; the repository-wide
-  [cancellation rules](../copilot-instructions.md#validation) own the shared token
-  requirements, including the ban on serializing tokens or reusing a completed
-  prerender request's token in a circuit.
+  for cleanup instead of hiding disposal.
